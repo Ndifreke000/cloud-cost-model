@@ -1,495 +1,320 @@
 #!/usr/bin/env python3
-"""
-Enhanced Hybrid Cost-Benefit Analysis Model
-Combines ACE Template's granular categories with Cost-Benefit ROI analysis
-"""
+"""Create the empty cost-benefit workbook: costs, benefits and analysis sheets."""
+
+from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.worksheet.datavalidation import DataValidation
 
-def create_enhanced_model():
-    """Create the ultimate hybrid model"""
-    
-    print("=" * 80)
-    print("CREATING ENHANCED HYBRID COST-BENEFIT ANALYSIS MODEL")
-    print("=" * 80)
-    
-    wb = Workbook()
-    if 'Sheet' in wb.sheetnames:
-        wb.remove(wb['Sheet'])
-    
-    # Define styles
-    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=12)
-    
-    section_fill = PatternFill(start_color="44546A", end_color="44546A", fill_type="solid")
-    section_font = Font(bold=True, color="FFFFFF", size=11)
-    
-    cost_fill = PatternFill(start_color="FFE6E6", end_color="FFE6E6", fill_type="solid")
-    benefit_fill = PatternFill(start_color="E6FFE6", end_color="E6FFE6", fill_type="solid")
-    total_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
-    hidden_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
-    
-    bold_font = Font(bold=True)
-    currency_format = '"₦"#,##0.00'
-    percent_format = '0.00"%"'
-    
-    thin_border = Border(
-        left=Side(style='thin'),
-        right=Side(style='thin'),
-        top=Side(style='thin'),
-        bottom=Side(style='thin')
-    )
-    
-    # ==================== SHEET 1: ENHANCED COST INPUT ====================
-    print("\nCreating Sheet 1: Enhanced Cost Input...")
-    ws1 = wb.create_sheet("Enhanced Cost Input", 0)
-    
-    # Headers
-    headers1 = ["Cost Category", "Sub-Category", "Legacy System Cost (Annual)", 
-                "New Digital/Cloud Cost (Annual)", "Implementation Cost (One-time)", "Notes"]
-    ws1.append(headers1)
-    
-    # Format header row
-    for cell in ws1[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-    
-    current_row = 2
-    
-    # SECTION 1: IT RUNNING COSTS
-    ws1.append(["IT RUNNING COSTS", "", "", "", "", ""])
-    ws1[f'A{current_row}'].fill = section_fill
-    ws1[f'A{current_row}'].font = section_font
-    for col in ['B', 'C', 'D', 'E', 'F']:
-        ws1[f'{col}{current_row}'].fill = section_fill
-    current_row += 1
-    
-    it_running_costs = [
-        ["", "Software as a Service (SaaS)", 0, 0, 0, "Cloud subscriptions, SaaS tools"],
-        ["", "Software Licenses (On-premise)", 0, 0, 0, "Traditional software licenses"],
-        ["", "Hosting Services", 0, 0, 0, "Web hosting, application hosting"],
-        ["", "Cloud Spend (Azure/AWS/GCP)", 0, 0, 0, "Cloud infrastructure costs"],
-        ["", "Support & Maintenance", 0, 0, 0, "Vendor support contracts"],
-        ["", "Data Centre Costs", 0, 0, 0, "Physical data center expenses"],
-        ["", "Hardware (Servers, Storage)", 0, 0, 0, "Physical hardware costs"],
-        ["", "Network Infrastructure", 0, 0, 0, "Routers, switches, firewalls"],
-    ]
-    
-    it_start_row = current_row
-    for item in it_running_costs:
-        ws1.append(item)
-        current_row += 1
-    it_end_row = current_row - 1
-    
-    # IT Running Costs Total
-    ws1.append(["IT Running Costs TOTAL", "", 
-                f"=SUM(C{it_start_row}:C{it_end_row})",
-                f"=SUM(D{it_start_row}:D{it_end_row})",
-                f"=SUM(E{it_start_row}:E{it_end_row})", "Auto-calculated"])
-    ws1[f'A{current_row}'].font = bold_font
-    ws1[f'A{current_row}'].fill = total_fill
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = total_fill
-        ws1[f'{col}{current_row}'].font = bold_font
-    current_row += 1
-    
-    # SECTION 2: PROFESSIONAL SERVICES
-    ws1.append(["PROFESSIONAL SERVICES", "", "", "", "", ""])
-    ws1[f'A{current_row}'].fill = section_fill
-    ws1[f'A{current_row}'].font = section_font
-    for col in ['B', 'C', 'D', 'E', 'F']:
-        ws1[f'{col}{current_row}'].fill = section_fill
-    current_row += 1
-    
-    prof_services = [
-        ["", "Contractors/Consultants", 0, 0, 0, "External contractors"],
-        ["", "Managed Services", 0, 0, 0, "Outsourced IT services"],
-        ["", "Implementation Partners", 0, 0, 0, "System integrators"],
-        ["", "Training & Certification", 0, 0, 0, "Staff training costs"],
-    ]
-    
-    prof_start_row = current_row
-    for item in prof_services:
-        ws1.append(item)
-        current_row += 1
-    prof_end_row = current_row - 1
-    
-    # Professional Services Total
-    ws1.append(["Professional Services TOTAL", "",
-                f"=SUM(C{prof_start_row}:C{prof_end_row})",
-                f"=SUM(D{prof_start_row}:D{prof_end_row})",
-                f"=SUM(E{prof_start_row}:E{prof_end_row})", "Auto-calculated"])
-    ws1[f'A{current_row}'].font = bold_font
-    ws1[f'A{current_row}'].fill = total_fill
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = total_fill
-        ws1[f'{col}{current_row}'].font = bold_font
-    current_row += 1
-    
-    # SECTION 3: PEOPLE COSTS (FTE)
-    ws1.append(["PEOPLE COSTS (FTE)", "", "", "", "", ""])
-    ws1[f'A{current_row}'].fill = section_fill
-    ws1[f'A{current_row}'].font = section_font
-    for col in ['B', 'C', 'D', 'E', 'F']:
-        ws1[f'{col}{current_row}'].fill = section_fill
-    current_row += 1
-    
-    people_costs = [
-        ["", "IT Staff Salaries", 0, 0, 0, "Full-time IT staff"],
-        ["", "Business Staff Time", 0, 0, 0, "Business users' time on IT"],
-        ["", "Help Desk Support Staff", 0, 0, 0, "Support team salaries"],
-        ["", "Development Team", 0, 0, 0, "Developers, testers"],
-    ]
-    
-    people_start_row = current_row
-    for item in people_costs:
-        ws1.append(item)
-        current_row += 1
-    people_end_row = current_row - 1
-    
-    # People Costs Total
-    ws1.append(["People Costs TOTAL", "",
-                f"=SUM(C{people_start_row}:C{people_end_row})",
-                f"=SUM(D{people_start_row}:D{people_end_row})",
-                f"=SUM(E{people_start_row}:E{people_end_row})", "Auto-calculated"])
-    ws1[f'A{current_row}'].font = bold_font
-    ws1[f'A{current_row}'].fill = total_fill
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = total_fill
-        ws1[f'{col}{current_row}'].font = bold_font
-    current_row += 1
-    
-    # SECTION 4: OPERATIONAL COSTS
-    ws1.append(["OPERATIONAL COSTS", "", "", "", "", ""])
-    ws1[f'A{current_row}'].fill = section_fill
-    ws1[f'A{current_row}'].font = section_font
-    for col in ['B', 'C', 'D', 'E', 'F']:
-        ws1[f'{col}{current_row}'].fill = section_fill
-    current_row += 1
-    
-    operational_costs = [
-        ["", "Power/Electricity (Servers)", 0, 0, 0, "Server power consumption"],
-        ["", "Generator & Diesel", 0, 0, 0, "Backup power (Nigeria-specific)"],
-        ["", "Cooling/AC for Server Rooms", 0, 0, 0, "24/7 cooling costs"],
-        ["", "Internet Connectivity", 0, 0, 0, "ISP costs, redundancy"],
-        ["", "Physical Security", 0, 0, 0, "Guards, access control"],
-        ["", "Backup & Recovery Systems", 0, 0, 0, "Backup infrastructure"],
-    ]
-    
-    ops_start_row = current_row
-    for item in operational_costs:
-        ws1.append(item)
-        current_row += 1
-    ops_end_row = current_row - 1
-    
-    # Operational Costs Total
-    ws1.append(["Operational Costs TOTAL", "",
-                f"=SUM(C{ops_start_row}:C{ops_end_row})",
-                f"=SUM(D{ops_start_row}:D{ops_end_row})",
-                f"=SUM(E{ops_start_row}:E{ops_end_row})", "Auto-calculated"])
-    ws1[f'A{current_row}'].font = bold_font
-    ws1[f'A{current_row}'].fill = total_fill
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = total_fill
-        ws1[f'{col}{current_row}'].font = bold_font
-    current_row += 1
-    
-    # SECTION 5: HIDDEN OPERATIONAL COSTS (NEW!)
-    ws1.append(["HIDDEN OPERATIONAL COSTS", "", "", "", "", ""])
-    ws1[f'A{current_row}'].fill = PatternFill(start_color="FF9900", end_color="FF9900", fill_type="solid")
-    ws1[f'A{current_row}'].font = Font(bold=True, color="FFFFFF", size=11)
-    for col in ['B', 'C', 'D', 'E', 'F']:
-        ws1[f'{col}{current_row}'].fill = PatternFill(start_color="FF9900", end_color="FF9900", fill_type="solid")
-    current_row += 1
-    
-    hidden_costs = [
-        ["", "Manual Workarounds", 0, 0, 0, "Staff time on manual processes"],
-        ["", "Duplicate Tools/Licenses", 0, 0, 0, "Redundant software/tools"],
-        ["", "Failed Change/Rework", 0, 0, 0, "Cost of failed projects"],
-        ["", "System Downtime Losses", 0, 0, 0, "Revenue lost during outages"],
-        ["", "Data Quality Issues", 0, 0, 0, "Cost of poor data quality"],
-    ]
-    
-    hidden_start_row = current_row
-    for item in hidden_costs:
-        ws1.append(item)
-        ws1[f'A{current_row}'].fill = hidden_fill
-        ws1[f'B{current_row}'].fill = hidden_fill
-        current_row += 1
-    hidden_end_row = current_row - 1
-    
-    # Hidden Costs Total
-    ws1.append(["Hidden Costs TOTAL", "",
-                f"=SUM(C{hidden_start_row}:C{hidden_end_row})",
-                f"=SUM(D{hidden_start_row}:D{hidden_end_row})",
-                f"=SUM(E{hidden_start_row}:E{hidden_end_row})", "Auto-calculated"])
-    ws1[f'A{current_row}'].font = bold_font
-    ws1[f'A{current_row}'].fill = hidden_fill
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = hidden_fill
-        ws1[f'{col}{current_row}'].font = bold_font
-    current_row += 1
-    
-    # GRAND TOTAL
-    ws1.append([])
-    current_row += 1
-    
-    total_row = current_row
-    ws1.append(["GRAND TOTAL (All Costs)", "",
-                f"=C{it_end_row+1}+C{prof_end_row+1}+C{people_end_row+1}+C{ops_end_row+1}+C{hidden_end_row+1}",
-                f"=D{it_end_row+1}+D{prof_end_row+1}+D{people_end_row+1}+D{ops_end_row+1}+D{hidden_end_row+1}",
-                f"=E{it_end_row+1}+E{prof_end_row+1}+E{people_end_row+1}+E{ops_end_row+1}+E{hidden_end_row+1}",
-                "Total of all categories"])
-    
-    ws1[f'A{current_row}'].font = Font(bold=True, size=12)
-    ws1[f'A{current_row}'].fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    ws1[f'A{current_row}'].font = Font(bold=True, size=12, color="FFFFFF")
-    for col in ['B', 'C', 'D', 'E']:
-        ws1[f'{col}{current_row}'].fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-        ws1[f'{col}{current_row}'].font = Font(bold=True, size=12, color="FFFFFF")
-    
-    # Format all data cells
-    for row in range(2, current_row + 1):
-        for col in ['C', 'D', 'E']:
-            cell = ws1[f'{col}{row}']
-            if cell.value is not None:
-                cell.number_format = currency_format
-                cell.border = thin_border
-    
-    # Column widths
-    ws1.column_dimensions['A'].width = 30
-    ws1.column_dimensions['B'].width = 35
-    ws1.column_dimensions['C'].width = 28
-    ws1.column_dimensions['D'].width = 32
-    ws1.column_dimensions['E'].width = 30
-    ws1.column_dimensions['F'].width = 35
-    
-    print("  ✓ Sheet 1 complete with 5 major sections and hidden costs!")
-    
-    # Continue with Sheet 2 and 3...
-    # (I'll create these in the next part to keep the code manageable)
-    
-    return wb, total_row
+TEMPLATE_NAME = "Enhanced_Cost_Benefit_Analysis_Naira.xlsx"
 
-# This is part 1 - I'll continue in the next function
+COST_SHEET = "Enhanced Cost Input"
+BENEFIT_SHEET = "Enhanced Benefits"
+ANALYSIS_SHEET = "Analysis & Summary"
+YEARS = 5
+
+# (section heading, name used on its total row, [(cost line, note), ...])
+COST_SECTIONS = [
+    ("IT RUNNING COSTS", "IT Running Costs", [
+        ("Software as a Service (SaaS)", "Cloud subscriptions, SaaS tools"),
+        ("Software Licenses (On-premise)", "Traditional software licenses"),
+        ("Hosting Services", "Web hosting, application hosting"),
+        ("Cloud Spend (Azure/AWS/GCP)", "Cloud infrastructure costs"),
+        ("Support & Maintenance", "Vendor support contracts"),
+        ("Data Centre Costs", "Physical data center expenses"),
+        ("Hardware (Servers, Storage)", "Physical hardware costs"),
+        ("Network Infrastructure", "Routers, switches, firewalls"),
+    ]),
+    ("PROFESSIONAL SERVICES", "Professional Services", [
+        ("Contractors/Consultants", "External contractors"),
+        ("Managed Services", "Outsourced IT services"),
+        ("Implementation Partners", "System integrators"),
+        ("Training & Certification", "Staff training costs"),
+    ]),
+    ("PEOPLE COSTS (FTE)", "People Costs", [
+        ("IT Staff Salaries", "Full-time IT staff"),
+        ("Business Staff Time", "Business users' time on IT (an estimate)"),
+        ("Help Desk Support Staff", "Support team salaries"),
+        ("Development Team", "Developers, testers"),
+    ]),
+    ("OPERATIONAL COSTS", "Operational Costs", [
+        ("Power/Electricity (Servers)", "Server power consumption"),
+        ("Generator & Diesel", "Backup power (Nigeria-specific)"),
+        ("Cooling/AC for Server Rooms", "24/7 cooling costs"),
+        ("Internet Connectivity", "ISP costs, redundancy"),
+        ("Physical Security", "Guards, access control"),
+        ("Backup & Recovery Systems", "Backup infrastructure"),
+    ]),
+    ("HIDDEN OPERATIONAL COSTS", "Hidden Costs", [
+        ("Manual Workarounds", "Staff time on manual processes"),
+        ("Duplicate Tools/Licenses", "Redundant software/tools"),
+        ("Failed Change/Rework", "Cost of failed projects"),
+        ("System Downtime Losses", "Revenue lost during outages"),
+        ("Data Quality Issues", "Cost of poor data quality"),
+    ]),
+]
+
+# (benefit, note, cost line that already holds the saving, or None)
+# A benefit with a cost line is not added again. The rest are extra benefits.
+BENEFITS = [
+    ("Reduced System Downtime", "Less failures, better uptime", "System Downtime Losses"),
+    ("Increased Staff Productivity", "Automation, efficiency gains", None),
+    ("Lower Maintenance Costs", "Reduced manual maintenance", "Support & Maintenance"),
+    ("Energy Savings (Power)", "Cloud vs on-premise power", "Power/Electricity (Servers)"),
+    ("Eliminated Generator/Diesel Costs", "No more diesel expenses", "Generator & Diesel"),
+    ("Reduced Cooling/AC Costs", "Less server room cooling", "Cooling/AC for Server Rooms"),
+    ("Scalability Benefits", "Easier to scale resources", None),
+    ("Faster Deployment/Time-to-Market", "Quicker project launches", None),
+    ("Improved Security & Compliance", "Better security features", None),
+    ("Remote Work Enablement", "Cloud accessibility", None),
+    ("Reduced Manual Workarounds", "Automation of manual tasks", "Manual Workarounds"),
+    ("Better Data Quality", "Improved data accuracy", "Data Quality Issues"),
+    ("Disaster Recovery Improvements", "Better backup/recovery", "Backup & Recovery Systems"),
+    ("Reduced Physical Security Costs", "Less on-premise security", "Physical Security"),
+]
+EXTRA = "Extra"
+IN_COSTS = "In costs"
+
+
+def _cost_layout():
+    """Work out the sheet row of every cost line, section total and the grand total."""
+    lines, totals, row = {}, {}, 2
+    for _, name, items in COST_SECTIONS:
+        row += 1  # section heading
+        for line, _ in items:
+            lines[line] = row
+            row += 1
+        totals[name] = row
+        row += 1
+    return lines, totals, row + 1  # one blank row before the grand total
+
+
+COST_ROWS, SECTION_TOTAL_ROWS, GRAND_TOTAL_ROW = _cost_layout()
+BENEFIT_ROWS = {name: row for row, (name, _, _) in enumerate(BENEFITS, start=2)}
+BENEFIT_TOTAL_ROW = len(BENEFITS) + 2
+
+NAIRA = '"₦"#,##0'
+PERCENT = "#,##0.0%"
+MONTHS = '0.0" months"'
+
+
+def fill(colour):
+    return PatternFill(start_color=colour, end_color=colour, fill_type="solid")
+
+
+BLUE, SLATE, ORANGE = fill("4472C4"), fill("44546A"), fill("FF9900")
+COST_FILL, BENEFIT_FILL = fill("FFE6E6"), fill("E6FFE6")
+TOTAL_FILL, YELLOW = fill("D9E1F2"), fill("FFF2CC")
+BOLD, WHITE_BOLD = Font(bold=True), Font(bold=True, color="FFFFFF", size=12)
+THIN = Side(style="thin")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+
+def paint(ws, row, columns, colour, font=None):
+    for col in columns:
+        ws[f"{col}{row}"].fill = colour
+        if font:
+            ws[f"{col}{row}"].font = font
+
+
+def header_row(ws, row, titles):
+    for col, title in enumerate(titles, start=1):
+        cell = ws.cell(row, col, title)
+        cell.fill, cell.font = BLUE, WHITE_BOLD
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+
+def set_widths(ws, widths):
+    for col, width in widths.items():
+        ws.column_dimensions[col].width = width
+
+
+def fit_to_page(ws):
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+
+
+def create_cost_sheet(wb):
+    ws = wb.create_sheet(COST_SHEET)
+    header_row(ws, 1, ["Cost Category", "Sub-Category", "Legacy System Cost (Annual)",
+                       "New Digital/Cloud Cost (Annual)", "Implementation Cost (One-time)", "Notes"])
+    row = 2
+    for heading, name, items in COST_SECTIONS:
+        hidden = name == "Hidden Costs"
+        ws[f"A{row}"] = heading
+        paint(ws, row, "ABCDEF", ORANGE if hidden else SLATE, WHITE_BOLD)
+        first, last = row + 1, row + len(items)
+        for row, (line, note) in enumerate(items, start=first):
+            ws[f"B{row}"], ws[f"F{row}"] = line, note
+            for col in "CDE":
+                ws[f"{col}{row}"] = 0
+            if hidden:
+                paint(ws, row, "AB", YELLOW)
+        row = last + 1
+        ws[f"A{row}"], ws[f"F{row}"] = f"{name} TOTAL", "Auto-calculated"
+        for col in "CDE":
+            ws[f"{col}{row}"] = f"=SUM({col}{first}:{col}{last})"
+        paint(ws, row, "ABCDE", YELLOW if hidden else TOTAL_FILL, BOLD)
+        row += 1
+
+    ws[f"A{GRAND_TOTAL_ROW}"] = "GRAND TOTAL (All Costs)"
+    ws[f"F{GRAND_TOTAL_ROW}"] = "Total of all categories"
+    for col in "CDE":
+        ws[f"{col}{GRAND_TOTAL_ROW}"] = "=" + "+".join(f"{col}{r}" for r in SECTION_TOTAL_ROWS.values())
+    paint(ws, GRAND_TOTAL_ROW, "ABCDE", BLUE, WHITE_BOLD)
+
+    for r in range(2, GRAND_TOTAL_ROW + 1):
+        for col in "CDE":
+            if ws[f"{col}{r}"].value is not None:
+                ws[f"{col}{r}"].number_format = NAIRA
+                ws[f"{col}{r}"].border = BORDER
+    set_widths(ws, {"A": 30, "B": 35, "C": 28, "D": 32, "E": 30, "F": 40})
+    ws.freeze_panes = "C2"
+    fit_to_page(ws)
 
 
 def create_benefits_sheet(wb):
-    """Create enhanced benefits sheet"""
-    
-    print("\nCreating Sheet 2: Enhanced Benefits...")
-    
-    ws2 = wb.create_sheet("Enhanced Benefits", 1)
-    
-    # Styles
-    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=12)
-    benefit_fill = PatternFill(start_color="E6FFE6", end_color="E6FFE6", fill_type="solid")
-    total_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
-    bold_font = Font(bold=True)
-    currency_format = '"₦"#,##0.00'
-    thin_border = Border(
-        left=Side(style='thin'),
-        right=Side(style='thin'),
-        top=Side(style='thin'),
-        bottom=Side(style='thin')
-    )
-    
-    # Headers
-    headers2 = ["Benefit Category", "Annual Value", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5", "Notes"]
-    ws2.append(headers2)
-    
-    for cell in ws2[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal='center', vertical='center')
-    
-    # Enhanced benefits list
-    benefits = [
-        ["Reduced System Downtime", 0, "=B2", "=B2", "=B2", "=B2", "=B2", "Less failures, better uptime"],
-        ["Increased Staff Productivity", 0, "=B3", "=B3", "=B3", "=B3", "=B3", "Automation, efficiency gains"],
-        ["Lower Maintenance Costs", 0, "=B4", "=B4", "=B4", "=B4", "=B4", "Reduced manual maintenance"],
-        ["Energy Savings (Power/Generator)", 0, "=B5", "=B5", "=B5", "=B5", "=B5", "Cloud vs on-premise power"],
-        ["Eliminated Generator/Diesel Costs", 0, "=B6", "=B6", "=B6", "=B6", "=B6", "No more diesel expenses"],
-        ["Reduced Cooling/AC Costs", 0, "=B7", "=B7", "=B7", "=B7", "=B7", "No server room cooling"],
-        ["Scalability Benefits", 0, "=B8", "=B8", "=B8", "=B8", "=B8", "Easier to scale resources"],
-        ["Faster Deployment/Time-to-Market", 0, "=B9", "=B9", "=B9", "=B9", "=B9", "Quicker project launches"],
-        ["Improved Security & Compliance", 0, "=B10", "=B10", "=B10", "=B10", "=B10", "Better security features"],
-        ["Remote Work Enablement", 0, "=B11", "=B11", "=B11", "=B11", "=B11", "Cloud accessibility"],
-        ["Reduced Manual Workarounds", 0, "=B12", "=B12", "=B12", "=B12", "=B12", "Automation of manual tasks"],
-        ["Better Data Quality", 0, "=B13", "=B13", "=B13", "=B13", "=B13", "Improved data accuracy"],
-        ["Disaster Recovery Improvements", 0, "=B14", "=B14", "=B14", "=B14", "=B14", "Better backup/recovery"],
-        ["Reduced Physical Security Costs", 0, "=B15", "=B15", "=B15", "=B15", "=B15", "No on-premise security"],
+    ws = wb.create_sheet(BENEFIT_SHEET)
+    header_row(ws, 1, ["Benefit Category", "Annual Value", "Year 1", "Year 2", "Year 3", "Year 4",
+                       "Year 5", "Notes", "Treatment", "Matching cost line",
+                       "Saving already in cost sheet"])
+    last = BENEFIT_TOTAL_ROW - 1
+    for name, note, cost_line in BENEFITS:
+        r = BENEFIT_ROWS[name]
+        ws[f"A{r}"], ws[f"B{r}"], ws[f"H{r}"] = name, 0, note
+        for col in "CDEFG":
+            # Only extra benefits reach the yearly columns, so no saving is counted twice.
+            ws[f"{col}{r}"] = f'=IF($I{r}="{EXTRA}",$B{r},0)'
+        ws[f"I{r}"] = IN_COSTS if cost_line else EXTRA
+        ws[f"J{r}"] = cost_line or "None"
+        if cost_line:
+            source = COST_ROWS[cost_line]
+            ws[f"K{r}"] = f"='{COST_SHEET}'!C{source}-'{COST_SHEET}'!D{source}"
+    r = BENEFIT_TOTAL_ROW
+    ws[f"A{r}"], ws[f"H{r}"] = "TOTAL", "Year columns hold extra benefits only"
+    for col in "BCDEFGK":
+        ws[f"{col}{r}"] = f"=SUM({col}2:{col}{last})"
+    ws[f"A{r + 1}"] = "Left out: already in the cost lines"
+    ws[f"B{r + 1}"] = f"=B{r}-C{r}"
+
+    for row in range(2, r + 2):
+        total = row >= r
+        if total:
+            paint(ws, row, "A", TOTAL_FILL, BOLD)
+        for col in "BCDEFGK":
+            cell = ws[f"{col}{row}"]
+            if cell.value is not None:
+                cell.number_format, cell.border = NAIRA, BORDER
+                cell.fill = TOTAL_FILL if total else BENEFIT_FILL
+                if total:
+                    cell.font = BOLD
+    choice = DataValidation(type="list", formula1=f'"{EXTRA},{IN_COSTS}"', allow_blank=False)
+    ws.add_data_validation(choice)
+    choice.add(f"I2:I{last}")
+    set_widths(ws, {"A": 35, **dict.fromkeys("BCDEFG", 18), "H": 36, "I": 12, "J": 30, "K": 20})
+    ws.freeze_panes = "B2"
+    fit_to_page(ws)
+
+
+# Row numbers on the analysis sheet, also used by the dashboard.
+METRIC_ROWS = {
+    "Legacy cost over five years": 12,
+    "Digital cost over five years, with setup": 13,
+    "Extra benefits counted": 14,
+    "Net gain": 15,
+    "Setup cost (what was invested)": 16,
+    "ROI (net gain / setup cost)": 17,
+    "Cost reduction (cost saved / legacy cost)": 18,
+    "Yearly gain once running": 19,
+    "Payback time": 20,
+}
+METRIC_VIEWS = ["All cost lines (main result)", "Leaving out hidden costs", "Adding extra benefits"]
+
+
+def create_analysis_sheet(wb):
+    ws = wb.create_sheet(ANALYSIS_SHEET)
+    header_row(ws, 1, ["Financial Analysis", "Year 0"] + [f"Year {n}" for n in range(1, YEARS + 1)])
+    labels = ["Legacy System Costs", "New Digital/Cloud Costs", "Implementation Costs",
+              "Net Saving on Costs (Legacy - Digital - Setup)", "Cumulative Saving on Costs",
+              "Extra Benefits (not in cost lines)", "Net Saving with Extra Benefits",
+              "Cumulative Saving with Extra Benefits"]
+    fills = [COST_FILL] * 3 + [YELLOW] * 2 + [BENEFIT_FILL] + [YELLOW] * 2
+    for row, (label, colour) in enumerate(zip(labels, fills), start=2):
+        ws[f"A{row}"] = label
+        ws[f"A{row}"].font = BOLD
+        paint(ws, row, "BCDEFG", colour, BOLD if colour is YELLOW else None)
+
+    total = GRAND_TOTAL_ROW
+    previous = None
+    for col in "BCDEFG":
+        setup_year = col == "B"
+        ws[f"{col}2"] = 0 if setup_year else f"='{COST_SHEET}'!C{total}"
+        ws[f"{col}3"] = 0 if setup_year else f"='{COST_SHEET}'!D{total}"
+        ws[f"{col}4"] = f"='{COST_SHEET}'!E{total}" if setup_year else 0
+        ws[f"{col}5"] = f"={col}2-{col}3-{col}4"
+        ws[f"{col}6"] = f"={col}5" if setup_year else f"={previous}6+{col}5"
+        ws[f"{col}7"] = 0 if setup_year else f"='{BENEFIT_SHEET}'!{col}{BENEFIT_TOTAL_ROW}"
+        ws[f"{col}8"] = f"={col}5+{col}7"
+        ws[f"{col}9"] = f"={col}8" if setup_year else f"={previous}9+{col}8"
+        previous = col
+        for row in range(2, 10):
+            ws[f"{col}{row}"].number_format, ws[f"{col}{row}"].border = NAIRA, BORDER
+
+    for col, title in zip("ABCD", ["KEY METRICS"] + METRIC_VIEWS):
+        cell = ws[f"{col}11"]
+        cell.value, cell.fill, cell.font = title, SLATE, WHITE_BOLD
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+
+    hidden = SECTION_TOTAL_ROWS["Hidden Costs"]
+    without = lambda col, year_row: f"=SUM(C{year_row}:G{year_row})-{YEARS}*'{COST_SHEET}'!{col}{hidden}"
+    ws["B12"], ws["C12"], ws["D12"] = "=SUM(C2:G2)", without("C", 2), "=B12"
+    ws["B13"], ws["C13"], ws["D13"] = "=SUM(C3:G3)+B4", without("D", 3) + "+B4", "=B13"
+    ws["B14"], ws["C14"], ws["D14"] = 0, 0, "=SUM(C7:G7)"
+    for col in "BCD":
+        ws[f"{col}15"] = f"={col}12-{col}13+{col}14"
+        ws[f"{col}16"] = "=B4"
+        ws[f"{col}17"] = f'=IF({col}16=0,"No setup cost",{col}15/{col}16)'
+        ws[f"{col}18"] = f'=IF({col}12=0,"No legacy cost",({col}12-{col}13)/{col}12)'
+        ws[f"{col}19"] = f"=({col}15+{col}16)/{YEARS}"
+        ws[f"{col}20"] = (f'=IF({col}16=0,"No setup cost",'
+                          f'IF({col}19<=0,"Never",{col}16/{col}19*12))')
+    for label, row in METRIC_ROWS.items():
+        ws[f"A{row}"] = label
+        ws[f"A{row}"].font = BOLD
+        style = {17: PERCENT, 18: PERCENT, 20: MONTHS}.get(row, NAIRA)
+        for col in "BCD":
+            ws[f"{col}{row}"].number_format, ws[f"{col}{row}"].border = style, BORDER
+
+    notes = [
+        "HOW TO READ THIS",
+        "Net gain = legacy cost - digital cost - setup cost, plus extra benefits in the last column only.",
+        "ROI = net gain divided by the one-time setup cost. 100% means you got the setup cost back and the same again.",
+        "Hidden costs are mostly estimates, such as staff time and lost revenue. The middle column shows the result without them.",
+        "Extra benefits are softer estimates that no cost line covers. Treat the last column as the hopeful case.",
+        "Payback assumes the full saving starts on the first day of Year 1. No discounting, inflation or exchange rate.",
     ]
-    
-    for benefit in benefits:
-        ws2.append(benefit)
-    
-    # Total row
-    ws2.append(["TOTAL BENEFITS", "=SUM(B2:B15)", "=SUM(C2:C15)", "=SUM(D2:D15)", 
-                "=SUM(E2:E15)", "=SUM(F2:F15)", "=SUM(G2:G15)", "Auto-calculated"])
-    
-    # Format data cells
-    for row in range(2, 17):
-        ws2[f'A{row}'].font = bold_font if row == 16 else Font()
-        ws2[f'A{row}'].fill = total_fill if row == 16 else PatternFill()
-        
-        for col in ['B', 'C', 'D', 'E', 'F', 'G']:
-            cell = ws2[f'{col}{row}']
-            cell.number_format = currency_format
-            cell.fill = benefit_fill if row < 16 else total_fill
-            cell.font = bold_font if row == 16 else Font()
-            cell.border = thin_border
-    
-    # Column widths
-    ws2.column_dimensions['A'].width = 35
-    for col in ['B', 'C', 'D', 'E', 'F', 'G']:
-        ws2.column_dimensions[col].width = 18
-    ws2.column_dimensions['H'].width = 35
-    
-    print("  ✓ Sheet 2 complete with 14 benefit categories!")
+    for row, note in enumerate(notes, start=22):
+        ws[f"A{row}"] = note
+    ws["A22"].font = BOLD
+    set_widths(ws, {"A": 47, **dict.fromkeys("BCDEFG", 22)})
+    ws.row_dimensions[11].height = 32
+    fit_to_page(ws)
 
 
-def create_analysis_sheet(wb, cost_total_row):
-    """Create enhanced analysis and summary sheet"""
-    
-    print("\nCreating Sheet 3: Analysis & Summary...")
-    
-    ws3 = wb.create_sheet("Analysis & Summary", 2)
-    
-    # Styles
-    header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=12)
-    cost_fill = PatternFill(start_color="FFE6E6", end_color="FFE6E6", fill_type="solid")
-    benefit_fill = PatternFill(start_color="E6FFE6", end_color="E6FFE6", fill_type="solid")
-    total_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
-    savings_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
-    bold_font = Font(bold=True)
-    currency_format = '"₦"#,##0.00'
-    percent_format = '0.00"%"'
-    thin_border = Border(
-        left=Side(style='thin'),
-        right=Side(style='thin'),
-        top=Side(style='thin'),
-        bottom=Side(style='thin')
-    )
-    
-    # Headers
-    headers3 = ["Financial Analysis", "Year 0", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"]
-    ws3.append(headers3)
-    
-    for cell in ws3[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal='center', vertical='center')
-    
-    # Analysis data - referencing the grand total row from Sheet 1
-    analysis_data = [
-        ["Legacy System Costs", 0, f"='Enhanced Cost Input'!C{cost_total_row}", 
-         f"='Enhanced Cost Input'!C{cost_total_row}", f"='Enhanced Cost Input'!C{cost_total_row}", 
-         f"='Enhanced Cost Input'!C{cost_total_row}", f"='Enhanced Cost Input'!C{cost_total_row}"],
-        ["New Digital/Cloud Costs", 0, f"='Enhanced Cost Input'!D{cost_total_row}", 
-         f"='Enhanced Cost Input'!D{cost_total_row}", f"='Enhanced Cost Input'!D{cost_total_row}", 
-         f"='Enhanced Cost Input'!D{cost_total_row}", f"='Enhanced Cost Input'!D{cost_total_row}"],
-        ["Implementation Costs", f"='Enhanced Cost Input'!E{cost_total_row}", 0, 0, 0, 0, 0],
-        ["Total Costs", "=SUM(B2:B4)", "=SUM(C2:C4)", "=SUM(D2:D4)", 
-         "=SUM(E2:E4)", "=SUM(F2:F4)", "=SUM(G2:G4)"],
-        ["Total Benefits", 0, "='Enhanced Benefits'!C16", "='Enhanced Benefits'!D16", 
-         "='Enhanced Benefits'!E16", "='Enhanced Benefits'!F16", "='Enhanced Benefits'!G16"],
-        ["Net Savings (Benefits - Costs)", "=B6-B5", "=C6-C5", "=D6-D5", 
-         "=E6-E5", "=F6-F5", "=G6-G5"],
-        ["Cumulative Savings", "=B7", "=C7+B8", "=D7+C8", "=E7+D8", "=F7+E8", "=G7+F8"]
-    ]
-    
-    for row_data in analysis_data:
-        ws3.append(row_data)
-    
-    # Format analysis rows
-    for row in range(2, 9):
-        ws3[f'A{row}'].font = bold_font
-        
-        if row in [2, 3, 4, 5]:
-            fill = cost_fill if row < 5 else total_fill
-        elif row == 6:
-            fill = benefit_fill
-        else:
-            fill = savings_fill
-        
-        for col in ['B', 'C', 'D', 'E', 'F', 'G']:
-            cell = ws3[f'{col}{row}']
-            cell.number_format = currency_format
-            cell.fill = fill
-            cell.font = bold_font if row in [5, 7, 8] else Font()
-            cell.border = thin_border
-    
-    # Add spacing
-    ws3.append([])
-    ws3.append([])
-    
-    # Key Metrics section
-    ws3.append(["KEY METRICS", "Value"])
-    ws3['A11'].font = Font(bold=True, size=14, color="FFFFFF")
-    ws3['A11'].fill = PatternFill(start_color="44546A", end_color="44546A", fill_type="solid")
-    ws3['B11'].fill = PatternFill(start_color="44546A", end_color="44546A", fill_type="solid")
-    ws3['B11'].font = Font(bold=True, size=14, color="FFFFFF")
-    
-    metrics = [
-        ["Total 5-Year Legacy Costs", "=SUM(C2:G2)"],
-        ["Total 5-Year Digital Costs (incl. Implementation)", "=SUM(C3:G3)+B4"],
-        ["Total 5-Year Benefits", "=SUM(C6:G6)"],
-        ["Total Net Savings", "=B14-B13"],
-        ["ROI Percentage", "=(B15/B13)*100"],
-        ["Annual Cost Reduction", "=(C2-C3)"],
-        ["Break-even Point", "Check Cumulative Savings row above"]
-    ]
-    
-    for metric in metrics:
-        ws3.append(metric)
-    
-    # Format metrics
-    for row in range(12, 19):
-        ws3[f'A{row}'].font = bold_font
-        ws3[f'B{row}'].border = thin_border
-        
-        if row < 18:
-            ws3[f'B{row}'].number_format = currency_format if row != 16 else percent_format
-    
-    # Column widths
-    ws3.column_dimensions['A'].width = 45
-    for col in ['B', 'C', 'D', 'E', 'F', 'G']:
-        ws3.column_dimensions[col].width = 20
-    
-    print("  ✓ Sheet 3 complete with enhanced metrics!")
-
-
-def main():
-    """Main function to create the complete enhanced model"""
-    
-    wb, total_row = create_enhanced_model()
+def create_template(folder="."):
+    """Save the empty workbook in `folder` and return its path."""
+    wb = Workbook()
+    wb.remove(wb.active)
+    create_cost_sheet(wb)
     create_benefits_sheet(wb)
-    create_analysis_sheet(wb, total_row)
-    
-    # Save workbook
-    output_file = "Enhanced_Cost_Benefit_Analysis_Naira.xlsx"
-    wb.save(output_file)
-    
-    print("\n" + "=" * 80)
-    print("✓ SUCCESS! Enhanced Hybrid Model Created!")
-    print("=" * 80)
-    print(f"\nFile: {output_file}")
-    print("\nWhat's NEW in this enhanced model:")
-    print("  ✓ 5 major cost sections (vs 1 simple list)")
-    print("  ✓ Hidden Operational Costs section (NEW!)")
-    print("  ✓ 30+ granular cost categories (vs 8)")
-    print("  ✓ 14 benefit categories (vs 8)")
-    print("  ✓ Nigerian-specific costs (generators, diesel, cooling)")
-    print("  ✓ Professional Services breakdown")
-    print("  ✓ FTE costs separated")
-    print("  ✓ All ROI and benefits analysis from original model")
-    print("  ✓ Nigerian Naira (₦) currency")
-    print("\nThis is the ULTIMATE cost-benefit analysis tool!")
+    create_analysis_sheet(wb)
+    path = Path(folder) / TEMPLATE_NAME
+    wb.save(path)
+    return path
+
 
 if __name__ == "__main__":
-    main()
+    print(f"Saved {create_template()}")
