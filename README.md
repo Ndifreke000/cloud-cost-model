@@ -1,4 +1,4 @@
-# IT Cost-Benefit Model for Digital Transformation
+# Switch or Stay: does leaving old IT save money?
 
 An Excel workbook, in Nigerian naira, that compares keeping old IT systems with moving to digital or cloud ones. It covers five years and includes costs that are easy to miss, such as diesel, cooling and staff time lost to manual workarounds.
 
